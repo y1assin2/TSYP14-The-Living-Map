@@ -1,0 +1,10 @@
+mine grid 359 x 196 cells at 0.1 m, 27018 free cells in the gallery network
+200 random start/goal pairs (seed 1)
+  same path cost as Dijkstra           : 200/200
+  A* cells / Dijkstra-to-goal cells    : mean 14 %, median 11 %
+  A* cells / full Dijkstra field       : mean 9 %, median 5 %
+  goals  0-3   m away ( 11 pairs) : median 9 % of Dijkstra-to-goal
+  goals  3-10  m away ( 66 pairs) : median 7 % of Dijkstra-to-goal
+  goals 10-100 m away (123 pairs) : median 15 % of Dijkstra-to-goal
+  time per plan                        : A* 18.0 ms, Dijkstra-to-goal 26.1 ms, full field 50.3 ms
+PASS

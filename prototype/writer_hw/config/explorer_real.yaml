@@ -1,0 +1,41 @@
+# frontier_explorer (writer_robot package) for the ENSIT 4-wheel skid-steer robot.
+# CHANGE the size numbers to YOUR robot (guide Part 1.3 and Part 8.1):
+#   footprint_radius = half the diagonal of the robot (wheels included) + 0.02
+#   robot_radius     = footprint_radius + 0.05      (never below 0.18)
+#   soft_radius      = robot_radius + 0.15
+#   self_box         = [-(L/2 + lidar_x) - 0.02, L/2 - lidar_x + 0.02, -(W/2) - 0.02, W/2 + 0.02]
+#                      L = length, W = width with the wheels; LiDAR points inside are the robot itself
+#   lidar_x, camera_x  = the same values as in robot.launch.py (lidar_x, cam_x)
+# Needs patches/frontier_explorer_self_box.patch applied once to writer_robot (guide Part 3.6).
+# No wheel sensors: /odom counts the COMMANDED speed, so the commanded speed must be the real one.
+# Our TT motors drive ~0.32 m/s at their lowest power (min_pwm 25): v_max 0.32 with wheel_radius 0.086
+# in start_robot.sh (measured 5 Dec). Commanding 0.12 made the robot think it moved 2.7x less than it did.
+# Values below: OUR robot, 0.41 m long, 0.30 m wide with the wheels, LiDAR 0.13 m ahead of centre,
+# camera 0.18 m ahead (see config_examples/start_robot.sh).
+frontier_explorer:
+  ros__parameters:
+    use_sim_time: false
+    robot_radius: 0.32
+    footprint_radius: 0.27
+    soft_radius: 0.47
+    keepout_radius: 0.8
+    v_max: 0.32         # = the real speed: these TT motors cannot drive slower (measured 5 Dec)
+    v_min: 0.28
+    w_max: 0.5
+    accel: 1.0
+    corner_slow: 0.5
+    recover_speed: 0.30
+    backup_dist: 0.15
+    emergency_dist: 0.25
+    rear_clear_dist: 0.30
+    goal_tolerance: 0.15
+    min_goal_dist: 0.30
+    blacklist_radius: 0.5
+    blocked_time: 3.0
+    lidar_x: 0.13
+    camera_x: 0.18
+    self_box: [-0.355, 0.095, -0.17, 0.17]
+    coverage: false
+    camera_fov: 0.85
+    camera_range: 2.5
+    home_on_finish: true

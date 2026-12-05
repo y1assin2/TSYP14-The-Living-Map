@@ -1,0 +1,18 @@
+ESP32 settings used on our robot (type them in the ESP32 monitor, then SAVE; they stay in flash)
+=================================================================================================
+Open the monitor on the Pi (robot launch stopped):
+    python3 -m serial.tools.miniterm --echo /dev/esp32 115200
+then type R 0 to stop the data stream.
+
+SET min_pwm 25      lowest power that still moves the robot ON THE FLOOR (test with M 25 25, M 30 30 ...;
+                    each M runs the wheels for 0.5 s, then the watchdog stops them). Raise by 5 (max 40)
+                    if the robot hums without turning.
+SET max_pwm 45      upper power limit: TT motors are rated 6 V, the 3S pack gives 11.1-12.6 V.
+                    45 % keeps the robot slow enough for the explorer to react over Wi-Fi.
+SAVE
+
+After changing min_pwm / max_pwm, redo the distance calibration (guide 7.7): drive until /odom x
+has grown by 1.00 m, measure the real distance d, then SET max_tps <old x d> and SAVE.
+
+Other settings (GET lists them all): stop_mm (ultrasonic stop, also set by us_stop_mm:=),
+tilt_stop_deg (35), cell_low_v (3.45), servo_min_us / servo_max_us (dropper end points), dht_type.

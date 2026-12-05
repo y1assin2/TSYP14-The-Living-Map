@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 0)
+  (lib (name "pcb_lora-eagle-import")(type "KiCad")(uri "${KIPRJMOD}/pcb_lora-eagle-import.kicad_sym")(options "")(descr ""))
+)

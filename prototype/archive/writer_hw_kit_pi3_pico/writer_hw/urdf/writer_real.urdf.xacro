@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!-- Living Map Writer / Executor - REAL 3D-printed robot (200 mm round, 2 wheels + 2 casters).
+     base_footprint = on the ground under the middle of the wheel axle, x forward, y left.
+     MEASURE lidar_z on your robot: ground to the middle of the LiDAR's spinning window. -->
+<robot name="living_map_real" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="lidar_z" default="0.21"/>
+  <xacro:arg name="lidar_x" default="0.005"/>
+  <link name="base_footprint"/>
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.10" length="0.15"/></geometry>
+    </visual>
+  </link>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/><child link="base_link"/>
+    <origin xyz="0 0 0.0325" rpy="0 0 0"/>
+  </joint>
+  <link name="left_wheel_link">
+    <visual><origin xyz="0 0 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.0325" length="0.022"/></geometry></visual>
+  </link>
+  <joint name="left_wheel_joint" type="fixed">
+    <parent link="base_link"/><child link="left_wheel_link"/>
+    <origin xyz="0 0.103 0" rpy="0 0 0"/>
+  </joint>
+  <link name="right_wheel_link">
+    <visual><origin xyz="0 0 0" rpy="1.5708 0 0"/><geometry><cylinder radius="0.0325" length="0.022"/></geometry></visual>
+  </link>
+  <joint name="right_wheel_joint" type="fixed">
+    <parent link="base_link"/><child link="right_wheel_link"/>
+    <origin xyz="0 -0.103 0" rpy="0 0 0"/>
+  </joint>
+  <link name="lidar_link">
+    <visual><geometry><cylinder radius="0.035" length="0.04"/></geometry></visual>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_footprint"/><child link="lidar_link"/>
+    <origin xyz="$(arg lidar_x) 0 $(arg lidar_z)" rpy="0 0 0"/>
+  </joint>
+  <link name="camera_link"/>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_footprint"/><child link="camera_link"/>
+    <origin xyz="0.09 0 0.11" rpy="0 0 0"/>
+  </joint>
+  <link name="camera_link_optical"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/><child link="camera_link_optical"/>
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+</robot>

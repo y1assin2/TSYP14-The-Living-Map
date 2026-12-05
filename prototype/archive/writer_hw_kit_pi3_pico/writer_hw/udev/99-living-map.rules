@@ -1,0 +1,8 @@
+# Living Map robot: fixed names for the USB devices (copy to /etc/udev/rules.d/)
+# Check your IDs with:  lsusb   (the two 4-digit numbers are idVendor:idProduct)
+# Raspberry Pi Pico running MicroPython
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="0005", SYMLINK+="pico", MODE="0666"
+# RPLIDAR USB adapter (Silicon Labs CP210x)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="rplidar", MODE="0666"
+# Robot radio: ESP32-C3 SuperMini (built-in USB)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", SYMLINK+="robot_radio", MODE="0666"

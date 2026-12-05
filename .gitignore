@@ -1,0 +1,37 @@
+# notes for the team, not for the repository
+CHECK_BEFORE_PUSH.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# ROS 2 / colcon
+build/
+install/
+log/
+
+# PlatformIO / Arduino
+.pio/
+.vscode/
+
+# Node.js
+node_modules/
+
+# runtime data
+*.sqlite3
+!living_map/ona/tests/data/*.sqlite3
+missions/latest.json
+missions/mission_*.json
+
+# large media (put videos on YouTube / Drive, links in docs/media/VIDEOS.md)
+*.mp4
+*.mov
+*.avi
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

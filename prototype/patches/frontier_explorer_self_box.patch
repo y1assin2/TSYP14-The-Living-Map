@@ -1,0 +1,15 @@
+--- a/writer_robot/frontier_explorer.py	2026-11-21 01:02:47.466624046 +0000
++++ b/writer_robot/frontier_explorer.py	2026-11-21 01:02:47.478780033 +0000
+@@ -64,6 +64,12 @@
+         for f in dataclasses.fields(Params):
+             default = getattr(params, f.name)
+             if isinstance(default, tuple):
++                # tuple settings (self_box) are float lists: -p self_box:="[-0.2, 0.2, -0.15, 0.15]"
++                self.declare_parameter(f.name, [float(v) for v in default])
++                value = self.get_parameter(f.name).value
++                if len(value) != len(default):
++                    raise ValueError(f'{f.name} needs {len(default)} numbers, got {list(value)}')
++                setattr(params, f.name, tuple(float(v) for v in value))
+                 continue
+             self.declare_parameter(f.name, default, ParameterDescriptor(dynamic_typing=True))
+             value = self.get_parameter(f.name).value

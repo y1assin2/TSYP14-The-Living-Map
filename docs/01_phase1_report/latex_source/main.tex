@@ -1,0 +1,562 @@
+% ============================================================================
+%  The Living Map -- TSYP14 Phase 1 technical report (team WAHCHEY)
+%  Compile with XeLaTeX or LuaLaTeX (Overleaf: Menu > Compiler > XeLaTeX).
+%  Figures are expected in ./figures/fig1.png ... fig6.png
+% ============================================================================
+\documentclass[8pt,a4paper]{extarticle}
+
+\usepackage[a4paper,left=10mm,right=10mm,top=17mm,bottom=12mm,
+            headheight=8pt,headsep=4mm,footskip=6mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVuSansCondensed}[Extension=.ttf,
+  UprightFont=*, BoldFont=*-Bold, ItalicFont=*-Oblique, BoldItalicFont=*-BoldOblique]
+\usepackage{microtype}
+\usepackage{ragged2e}
+\usepackage[table]{xcolor}
+\usepackage{multicol,longtable,array,graphicx,enumitem,titlesec,fancyhdr,lastpage}
+\usepackage[skins]{tcolorbox}
+\usepackage{caption}
+\usepackage[hidelinks,pdftitle={The Living Map: Phase 1 technical report (TSYP14)},
+            pdfauthor={WAHCHEY}]{hyperref}
+
+% ---- palette ---------------------------------------------------------------
+\definecolor{navy}{HTML}{102A43}
+\definecolor{teal}{HTML}{0B7285}
+\definecolor{orange}{HTML}{C2410C}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{grey}{HTML}{52606D}
+\definecolor{rowgrey}{HTML}{F5F7FA}
+\definecolor{rulecol}{HTML}{D9E2EC}
+\definecolor{grpbg}{HTML}{E6F4F6}
+\definecolor{chosenbg}{HTML}{E3F5E8}
+\definecolor{chosenfg}{HTML}{1B5E2A}
+\definecolor{tagT}{HTML}{2B8A3E}
+\definecolor{tagD}{HTML}{1E7AE0}
+\definecolor{tagP}{HTML}{D9480F}
+
+% ---- type sizes ------------------------------------------------------------
+\renewcommand\normalsize{\fontsize{7.6pt}{9.4pt}\selectfont}
+\newcommand\tablefont{\fontsize{6.6pt}{7.9pt}\selectfont}
+\newcommand\notefont{\fontsize{6.5pt}{8pt}\selectfont\color{grey}}
+\newcommand\reffont{\fontsize{6.1pt}{7.5pt}\selectfont\color{grey}}
+\newcommand\summaryfont{\fontsize{8.1pt}{10.2pt}\selectfont}
+\newcommand\kickerfont{\fontsize{6.6pt}{8pt}\selectfont\bfseries\color{teal}}
+\newcommand\titlefont{\fontsize{16pt}{18.6pt}\selectfont\bfseries\color{navy}}
+\AtBeginDocument{\normalsize\color{ink}\RaggedRight}
+
+% ---- small macros used by the body ----------------------------------------
+\newcommand\kw[1]{\textbf{\textcolor{navy}{#1}}}
+\newcommand\hc[1]{\textcolor{white}{\textbf{#1}}}
+\newcommand\grp[1]{\textcolor{teal}{\bfseries\small #1}}
+\newcommand\metacell[2]{\begin{minipage}[t]{0.2475\textwidth}\setlength{\fboxsep}{0pt}%
+  {\fontsize{5.4pt}{6pt}\selectfont\bfseries\color{grey}#1}\\[-0.5pt]{\fontsize{7.4pt}{8.6pt}\selectfont\color{orange}#2}\end{minipage}}
+\newcommand\tgbox[2]{{\setlength{\fboxsep}{1pt}\colorbox{#1}{\textcolor{white}{\bfseries\fontsize{5.8pt}{6pt}\selectfont #2}}}}
+\newcommand\tgT[1]{\tgbox{tagT}{#1}}
+\newcommand\tgD[1]{\tgbox{tagD}{#1}}
+\newcommand\tgP[1]{\tgbox{tagP}{#1}}
+% allow line breaks after underscores (test names such as run_mission_tests)
+\let\oldunderscore\_
+\renewcommand\_{\oldunderscore\hspace{0pt}}
+
+% ---- layout ---------------------------------------------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\columnsep}{6mm}
+\setlength{\multicolsep}{3pt plus 1pt minus 1pt}
+\setlength{\premulticols}{36pt}
+\setlength{\postmulticols}{0pt}
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand\arraystretch{1.12}
+\setlength{\arrayrulewidth}{0.3pt}
+\arrayrulecolor{rulecol}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}
+\setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}
+\sloppy\emergencystretch=2em
+\setlist[itemize]{leftmargin=8pt,itemsep=1pt,topsep=1pt,parsep=0pt,label={\tiny\textbullet}}
+
+% ---- headings (numbering comes from LaTeX: 1, 2, 2.1 ... 2.10) -------------
+\titleformat{\section}{\fontsize{9.3pt}{11pt}\selectfont\bfseries\color{teal}}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\fontsize{7.9pt}{9.5pt}\selectfont\bfseries\color{teal}}{\thesubsection}{0.5em}{}
+\titleformat{name=\subsection,numberless}{\fontsize{7.9pt}{9.5pt}\selectfont\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titlespacing*{\subsection}{0pt}{5pt}{1.5pt}
+
+% ---- captions: tables get the title above, figures below -------------------
+\captionsetup{skip=2pt}
+\DeclareCaptionFont{capfontT}{\fontsize{7.3pt}{8.8pt}\selectfont}
+\DeclareCaptionFont{capfontF}{\fontsize{6.5pt}{8pt}\selectfont}
+\captionsetup[table]{font=capfontT,labelfont={bf,color=teal},textfont={bf,color=navy},
+  labelsep=period,justification=raggedright,singlelinecheck=false,position=top}
+\captionsetup[figure]{font=capfontF,labelfont={bf,color=navy},textfont={color=grey},
+  labelsep=period,justification=raggedright,singlelinecheck=false,position=bottom}
+
+% ---- running header / footer -----------------------------------------------
+\pagestyle{fancy}\fancyhf{}
+\renewcommand\headrulewidth{0.4pt}\renewcommand\footrulewidth{0.4pt}
+\renewcommand\headrule{\color{rulecol}\hrule width\headwidth height\headrulewidth}
+\renewcommand\footrule{\color{rulecol}\hrule width\headwidth height\footrulewidth}
+\fancyhead[L]{\fontsize{6.2pt}{7pt}\selectfont\bfseries THE LIVING MAP \,$\cdot$\, TSYP14 PHASE 1 TECHNICAL REPORT \,$\cdot$\, MINES / TUNNELS}
+\fancyhead[R]{\fontsize{6.2pt}{7pt}\selectfont\bfseries\color{orange}WAHCHEY}
+\fancyfoot[L]{\fontsize{6.2pt}{7pt}\selectfont\color{grey}IEEE RAS $\times$ IEEE AESS Tunisia Section \,$\cdot$\, 5 October 2026}
+\fancyfoot[R]{\fontsize{6.2pt}{7pt}\selectfont\color{grey}\thepage\,/\,\pageref{LastPage}}
+
+\begin{document}
+
+\noindent{\kickerfont\MakeUppercase{TSYP14 Technical Challenge · IEEE RAS × IEEE AESS Tunisia Section · Phase 1}}\par\vspace{1pt}
+{\titlefont The Living Map: spatial memory for emergency robots in the Gafsa phosphate mine}\par\vspace{3pt}
+\noindent{\setlength{\fboxsep}{2pt}\colorbox{rowgrey}{\parbox{\dimexpr\textwidth-4pt}{\metacell{TEAM}{\textbf{WAHCHEY}}\hspace{0.002\textwidth}\metacell{ENVIRONMENT}{Mines / Tunnels}\hspace{0.002\textwidth}\metacell{GITHUB}{[repository URL]}\hspace{0.002\textwidth}\metacell{DATE}{5 October 2026}}}}\par\vspace{4pt}
+\begin{tcolorbox}[enhanced,colback=grpbg,colframe=grpbg,boxrule=0pt,borderline west={2.4pt}{0pt}{teal},left=5pt,right=5pt,top=3pt,bottom=3pt,arc=0pt,sharp corners,before skip=0pt,after skip=4pt]
+\summaryfont \textbf{Summary.} When a mine collapses, the first minutes decide who comes home. Rescuers face a place with no GPS, no phone network and radio cut by every corner, where the air can turn deadly and the roof can fall. Robots can go where people cannot, but a robot that is lost takes everything it learned with it, and the next team starts from zero. \textbf{The Living Map gives an unmapped place a memory of its own:} a first robot explores and leaves what it finds inside the mine itself, in small beacons that remember, share and slowly forget; a second robot follows that trail straight to the victim and the dangers, while an outside link lets a distant command post watch the rescue unfold. Our goal is simple: \textbf{a robot may be lost, but what it learned never is.}
+\end{tcolorbox}
+
+\begin{multicols}{2}
+\section{The mission and the site}
+
+The Compagnie des Phosphates de Gafsa mined underground by room and pillar from 1899 until about 2006; about 70 old sites were never rehabilitated [2]. After a roof fall or a fire, rescuers face no GPS, no network, radio cut by every corner [8][9], bad air (oxygen as low as 9.3~\% in opened old workings [5]), radon from the uranium-bearing ore (57–62 ppm U [7]) and unstable roofs. We chose \textbf{Mines / Tunnels}. The simulated site is a 24 × 18 m panel (six 4 m pillars, 2.8 m galleries) behind a 10 m access drift, anchored at the Métlaoui mine (34.3159 N, 8.4184 E [3]); it is a model, not a CPG plan. It holds a trapped miner, radon in a dead end, bad air, a burning loader, a cracked roof, three phosphate layers (18, 24.5, 29~\% P₂O₅) and nine search areas.
+
+
+\section{Technical solution and architecture}
+
+\kw{Principles:} every message is signed at its source; no single robot, beacon, gateway or link is a single point of failure; the same code runs in simulation and on hardware. \kw{Stack:} ROS 2 Lyrical, Gazebo Jetty, slam\_toolbox [13], Python cores; one C99 protocol core for the ESP32 firmware, the network simulator and the tests; ONA in Python (NumPy, SQLite); Command Post in Node.js (Express, Socket.io, Leaflet).
+
+\end{multicols}
+
+\begin{minipage}{\linewidth}
+\noindent\includegraphics[width=0.93\linewidth]{figures/fig1.png}\par
+\captionof{figure}{System architecture and data flow; steps 1–7 follow the brief's chain. Grey dashed lines: the robots' position pings (own pose; each gateway measures its distance).}
+\end{minipage}\par\vspace{5pt}
+
+\begin{multicols}{2}
+\subsection{Writer robot autonomy}
+
+\begin{itemize}
+\item \kw{Map and pose:} 2D LiDAR (scan plane 0.34 m, above its own beacons) + slam\_toolbox; wheels + IMU in an EKF.
+\item \kw{Exploration:} frontier-based [14] on the occupancy grid (Dijkstra scores every frontier at once). LOOK turns sweep the cameras over every patch the LiDAR saw but they did not: nothing stays “mapped but unseen”.
+\item \kw{Decisions under danger:} each event becomes a 1.2 m keep-out; a danger closer than 1.8 m or on the path triggers RETREAT along its own trail, then a new route; RECOVER after 8 s without progress; stop if anything is closer than 0.30 m or the scan is older than 1.5 s; HOME when no frontier is left.
+\item \kw{Mine result (3 seeds):} 7.6–7.9 min, 195–206 m, 0 collisions, every danger found, 9/9 areas searched, never closer than 1.2 m to a danger once spotted, back at the portal.
+\end{itemize}
+
+\subsection{The robots’ sensors (and a fleet of Executors)}
+
+Both robots share the same core sensors (LiDAR, wheel encoders and IMU, camera, LoRa and ranging radios); the Writer adds the mine sensor head and the beacon trapdoor, the Executor a treatment tool (Table 1).
+
+
+\kw{A fleet of Executors.} Every Executor reads the same beacons, and each MISSION frame carries a robot id, so the ONA can brief several Executors with different targets (split by distance along the beacon tree) and follow each one by its pings. If one stops answering, its targets are re-briefed to another. The protocol is ready; multi-robot task allocation is planned for Phase 2.
+
+\end{multicols}
+
+% ---- table: Sensors and actuators carried by the Writer and by the Executor
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{Sensors and actuators carried by the Writer and by the Executor}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.0800\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.0800\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.5400\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Sensor (prototype part)} & \hc{Writer} & \hc{Executor} & \hc{What it is for} \\
+2D LiDAR (RPLIDAR C1, 12 m, 10 Hz) & ✓ & ✓ & SLAM, safety stop, local-horizon replanning \\ \hline
+\rowcolor{rowgrey}wheel encoders + IMU (MPU-6050) & ✓ & ✓ & odometry for the EKF (wheels + gyro) \\ \hline
+camera (5 MP) + LED lights & ✓ & ✓ & events in view; the Executor confirms each target before treating it \\ \hline
+\rowcolor{rowgrey}thermal camera (AMG8833, 8×8, 60°) & ✓ & – & body heat of a miner (≈ 7 m [19]), fire hot spots \\ \hline
+gas sensors (MQ-7 CO, MQ-4 CH₄) & ✓ & – & bad air, alarm levels of a mine detector [6] \\ \hline
+\rowcolor{rowgrey}roof distance (VL53L1X ToF, looking up) & ✓ & – & roof sag, loose slabs \\ \hline
+radon / gamma, XRF (phosphate grade) & sim & – & simulated; the demo uses tagged props (no radioactive source) \\ \hline
+\rowcolor{rowgrey}LoRa radio (our beacon board) & ✓ & ✓ & Writer: provisions beacons, pings; Executor: reads records, briefings \\ \hline
+2.4 GHz ranging radio (SX1280) & ✓ & ✓ & time-of-flight distance to each gateway \\ \hline
+\rowcolor{rowgrey}actuator & trapdoor & tool & beacon drop; ventilation fan / extinguisher / oxygen kit \\ \hline
+\end{tabular}
+\end{minipage}\par\vspace{3pt}
+
+\subsection{Event detection and beacon deposition}
+
+% ---- table: The six event types and the searched record: how each is detected, rec
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{The six event types and the “searched” record: how each is detected, recorded and treated}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.2100\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1900\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Event (record kind)} & \hc{Detected by} & \hc{Alarm level} & \hc{Value in the record} & \hc{Executor action} \\
+trapped miner (VICTIM) & thermal + camera & any & condition & reached first; oxygen, first aid \\ \hline
+\rowcolor{rowgrey}bad air (GAS) & CO, CH₄ (+ NO₂, H₂S, O₂) & CO 100 ppm, CH₄ 20 \%LEL, O₂ < 19.5 \% [6] & × alarm level & ventilate \\ \hline
+radon (RADIATION) & radon monitor, gamma & 1000 Bq/m³ [4] & Bq/m³ & ventilate \\ \hline
+\rowcolor{rowgrey}fire (THERMAL) & thermal camera & hot spot & °C & extinguish \\ \hline
+unstable roof (STRUCTURAL) & roof ToF, camera & sag, cracks & sag in mm & never under it; prop \\ \hline
+\rowcolor{rowgrey}phosphate (PHOSPHATE) & XRF wall probe & grade & \% P₂O₅ & marked, never avoided \\ \hline
+“anybody there?” (SEARCHED) & thermal coverage & 85 \% of an area seen & “searched, N victims” & – \\ \hline
+\end{tabular}
+\end{minipage}\par\vspace{3pt}
+
+\begin{multicols}{2}
+\begin{minipage}{\linewidth}
+\noindent\includegraphics[width=1.00\linewidth]{figures/fig2.png}\par
+\captionof{figure}{The Writer to scale: magazine, trapdoor, sensors.}
+\end{minipage}\par\vspace{5pt}
+
+\kw{Where a beacon is dropped:} EXIT at the portal (root of the tree); one per event; one after every turn of more than 35° (once 0.8 m on) or every 2.5 m straight; on its own trail it reuses an older beacon in sight within 1.2 m instead of dropping a new one. Each record points to the previous beacon on the way out, so the beacons form a tree rooted at the exit (mine run: 75 beacons).
+
+
+\kw{Why at every change of direction:} wheel odometry errs most in turns (skid-steer wheels slip, more on a slope or loose floor) and that heading error then grows with every metre. A beacon at each turn pins the route where the error is born, and the Executor navigates beacon to beacon, relative to the last one passed, so the Writer’s drift never accumulates across turns.
+
+
+\kw{Drop mechanism:} a magazine above a trapdoor in the chassis floor, 0.12 m behind the robot centre. A servo opens it (0.4 s), the beacon falls (0.6 s) and it closes (0.4 s); a sliding gate holds the next beacon; the flat beacon lands antenna-up, below the LiDAR plane, so the robot never maps its own beacons as walls.
+
+\end{multicols}
+
+\subsection{Beacon message: the LMB2 protocol}
+
+LMB2 (Living Map Beacon protocol, version 2) is our own protocol on raw LoRa. LoRaWAN was ruled out: it is a star network where a node only talks to a gateway it can hear, with no relaying, so nothing would leave a deep gallery. In LMB2 every beacon stores and relays (gossip: own announce, reactive relay, anti-entropy, digest pull; 48 records cached by value). It defines four frames: record 0x21, robot ping 0x23 and briefing 0x24 (44 bytes each) and a digest 0x22 (14–254 bytes), one signature rule and one aging rule. The record, byte by byte, with the brief’s example:
+
+
+% ---- table: LMB2 record frame (44 bytes): every field, byte by byte
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{LMB2 record frame (44 bytes): every field, byte by byte}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.0500\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0900\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2250\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0900\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0550\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0900\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Byte} & \hc{Field} & \hc{Meaning} & \hc{Example} & \hc{Byte} & \hc{Field} & \hc{Meaning} & \hc{Example} \\
+0 & ver\_type & protocol 2, frame type 1 = record & 21 & 16–19 & lon\_e7 & longitude × 10⁷ & 8.7845000° \\ \hline
+\rowcolor{rowgrey}1 & net\_id & mission network & 2a & 20 & err\_dm & position error, 0.1 m & 2.1 m \\ \hline
+2–3 & relay\_id* & beacon that sent this copy & 07 00 & 21 & severity & 0–255 (meaning per kind) & 15 \\ \hline
+\rowcolor{rowgrey}4 & hops* & hops so far | hop limit & 0f & 22 & confidence & 0–255 at the timestamp & 1.00 \\ \hline
+5 & hdr\_flags* & liveness hints & 00 & 23 & next\_bearing & bearing to next beacon, 1.4° & – \\ \hline
+\rowcolor{rowgrey}6–7 & origin\_id & beacon that owns the record & 07 00 = 7 & 24–25 & next\_id & next beacon towards the exit & 6 \\ \hline
+8–9 & seq & version (updates, replays) & 01 00 = 1 & 26–27 & next\_dist & its distance, 0.1 m & 8.5 m \\ \hline
+\rowcolor{rowgrey}10 & kind & 0 trail, 1 victim, 2 gas, 3 radiation, 4 fire, 5 obstruction, 6 roof, 7 exit, 8 phosphate, 9–10 ore, 11 searched & 01 victim & 28–31 & timestamp & unix time written & 1758500000 \\ \hline
+11 & flags & has next, bearing, GNSS, retracted, stale & 01 & 32–33 & ttl & lifetime, 10 s steps & 7200 s \\ \hline
+\rowcolor{rowgrey}12–15 & lat\_e7 & latitude × 10⁷ (1.1 cm) & 34.4312000° & 34–35 & half\_life & confidence half-life, 10 s steps & 3600 s \\ \hline
+ &  &  &  & 36–43 & mac & HMAC-SHA256, 8 bytes & a2 83 … c0 f2 \\ \hline
+\end{tabular}
+\par\vspace{1pt}{\notefont * not signed (they change at every hop); bytes 0–1 and 6–35 are signed. Little-endian. \textbf{Aging:} confidence now = confidence × 2\textasciicircum{}(−age / half-life): gas 10 min, fire 20 min, victim 1 h, radon 6 h, roof 24 h, phosphate 72 h; an expired event stays as a STALE route marker, so the way out never breaks. \textbf{Security:} 128-bit mission key, replays dropped by sequence number and lifetime, timestamps > 5 min ahead refused. A fixed 44-byte frame is already packed binary (the MAC and coordinates are incompressible), and its fixed airtime lets the duty cycle be guaranteed.}
+\end{minipage}\par\vspace{3pt}
+
+\subsection{Radio: frequency choice, walls and rock}
+
+% ---- table: Radio band comparison and why 868 MHz was chosen
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{Radio band comparison and why 868 MHz was chosen}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{} & \hc{433 MHz} & \hc{868 MHz (chosen)} & \hc{915 MHz} & \hc{2.4 GHz LoRa} \\
+licence-free in Tunisia [10] & yes (EU433) & \cellcolor{chosenbg}\textcolor{chosenfg}{yes (EU863-870), 1 \% duty [11]} & no (not in the plan) & yes (ISM) \\ \hline
+\rowcolor{rowgrey}quarter-wave antenna & 17.3 cm & \cellcolor{chosenbg}\textcolor{chosenfg}{8.6 cm} & 8.2 cm & 3.1 cm \\ \hline
+straight gallery (waveguide [16]) & higher loss (∝ 1/f²) & \cellcolor{chosenbg}\textcolor{chosenfg}{low} & low & lowest \\ \hline
+\rowcolor{rowgrey}corners, walls, rubble & best & \cellcolor{chosenbg}\textcolor{chosenfg}{good} & good & worst \\ \hline
+our use & – & \cellcolor{chosenbg}\textcolor{chosenfg}{every LMB2 frame (beacons, gateways, robots)} & – & time-of-flight ranging only \\ \hline
+\end{tabular}
+\end{minipage}\par\vspace{3pt}
+
+\begin{multicols}{2}
+\kw{Link budget:} 14 dBm out, −129 dBm sensitivity at SF9 (288 ms per frame): 143 dB. A 90° corner costs 30–55 dB at 915 MHz [9] and 100 m of gallery about 71 dB in free space, so one corner plus 100 m still leaves ≥ 17 dB: hence a beacon at every turn. \kw{Walls and rock} are handled at three levels: (1) the beacon network was tested with extra attenuation through rubble (30-beacon chains); (2) the ONA estimates how many walls a gateway range crossed from its excess loss (≈ 6 dB per wall), shortens the range by ≈ 0.6 m per wall and widens its error bar; (3) underground, rock is opaque (≈ 8 dB/m), so only line-of-sight ranges are used and signal-strength ranging is switched off.
+
+\end{multicols}
+
+\subsection{The beacon hardware}
+
+\noindent\begin{minipage}[t]{0.16\textwidth}
+\vspace{0pt}\includegraphics[width=1.00\linewidth]{figures/fig3.png}\par
+\captionof{figure}{The beacon PCB we use (KiCad).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.82\textwidth}\vspace{0pt}
+\captionof{table}{The beacon hardware, part by part}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.8300\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Part} & \hc{Choice} \\
+radio board (our PCB) & 25.4 × 29.2 mm, 2 layers: the open Adafruit RFM69HCW/RFM9x breakout [21] in KiCad. One footprint, two modules: the files and silkscreen name the RFM69HCW (FSK only), we fit the RFM95W (LoRa, SX1276, 868 MHz, ≤ +20 dBm). AP2112K 3.3 V regulator (600 mA, Vin 3.3–5.5 V), 74HC4050 level shifter (3.3 or 5 V logic), uFL/SMA edge antenna \\ \hline
+\rowcolor{rowgrey}controller & ESP32-C3 SuperMini (22.5 × 18 mm) stacked on the board, SPI; runs our C core \\ \hline
+antenna & quarter-wave wire, 8.6 cm, standing up \\ \hline
+\rowcolor{rowgrey}battery & 1S LiPo 1000 mAh (≈ 40 × 30 × 10 mm). A CR2032 (≈ 225 mAh, a few mA) cannot supply the transmit peaks: the coin-cell board only sets the size target \\ \hline
+power & receive 10.3 mA + transmit (< 90 mA × 0.4–0.9 \%) < 1 mA + controller. Today’s firmware ≈ 30 mA: 1.4 days; with light sleep (≈ 1 mA controller) ≈ 13 mA: ≈ 3 days (3000 mAh 18650: ≈ 9 days). Datasheet values, to measure \\ \hline
+\rowcolor{rowgrey}package & ≈ 42 × 32 × 24 mm, ≈ 40 g, flat 3D-printed case \\ \hline
+\end{tabular}
+\end{minipage}\par\vspace{3pt}
+
+\subsection{Frame translation: robot map → GPS}
+
+\kw{Pipeline} (the team’s trans.py and ekf.py): SLAM map → Umeyama → East-North-Up (ENU) → ECEF → WGS84; in ENU an EKF predicts with odometry + IMU and corrects with GNSS at the portal or gateway ranges underground. Robot pings carry map coordinates that the ONA translates; the Writer writes latitude and longitude into each record with an error bound (0.3 m + 2 cm per metre driven). Briefings name beacon ids, not coordinates, so a translation error can never send the Executor to a wrong beacon. Each step against its alternatives (tests/bench\_frame\_alignment.py):
+
+
+% ---- table: Frame translation: every method compared, with the error measured at 4
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{Frame translation: every method compared, with the error measured at 47 m from the portal}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.2700\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Step and method} & \hc{What it needs} & \hc{Error at 47 m} & \hc{Verdict} \\
+\rowcolor{grpbg}\multicolumn{4}{l}{\grp{1. Robot map → ENU: 4 GNSS fixes 6 m apart at the portal, σ 0.25 m (team’s value); error = 95 \% of 2000 runs}} \\ \hline
+\rowcolor{rowgrey}one fix + compass heading & a compass: ore and rails deflect it (3°) & 4.9 m & fallback with one surveyed fix \\ \hline
+planar Umeyama [12], SVD & 2+ fixes; yaw + shift (2D map is level) & \cellcolor{chosenbg}\textcolor{chosenfg}{2.4 m, height 0.5 m} & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{chosen:} optimal, closed form, cannot tilt} \\ \hline
+\rowcolor{rowgrey}3D Umeyama = Horn [22] & 3+ fixes; full 3D rotation (trans.py) & 2.4 m, height 7 m & GNSS altitude noise tilts the map \\ \hline
+Umeyama with scale (Helmert) & a scale too, from a 6 m spread & 3.1 m & SLAM is metric: scale only adds noise \\ \hline
+\rowcolor{rowgrey}Gauss–Newton least squares & a start value, iterations & 2.4 m & same optimum after ≈ 10 iterations \\ \hline
+RANSAC + Umeyama & many fixes to vote out a bad one & – & 4 fixes: fit RMS shown, a bad fix re-taken \\ \hline
+\rowcolor{rowgrey}ICP on the mine plan [23] & an accurate georeferenced plan & – & pillars repeat every 6.8 m: false lock \\ \hline
+GNSS factors / navsat\_transform & GNSS along the route & – & no GNSS past the portal \\ \hline
+\rowcolor{grpbg}\multicolumn{4}{l}{\grp{2. ENU → latitude, longitude}} \\ \hline
+\cellcolor{chosenbg}\textcolor{chosenfg}{ENU → ECEF → WGS84, exact} & \cellcolor{chosenbg}\textcolor{chosenfg}{numpy only} & \cellcolor{chosenbg}\textcolor{chosenfg}{< 1 µm} & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{chosen:} exact at any distance and height} \\ \hline
+\rowcolor{rowgrey}flat earth, spherical radius & one line of code & 0.11 m (0.24 \%) & coarser than LMB2’s 1 cm resolution \\ \hline
+UTM zone 32N & pyproj; 0.33° convergence, k 0.99964 & exact if corrected & extra corrections; ENU needs none \\ \hline
+\rowcolor{grpbg}\multicolumn{4}{l}{\grp{3. The error bar}} \\ \hline
+RMS + k × distance (first trans.py) & nothing & a guess & never shrinks; only the record’s bound \\ \hline
+\rowcolor{rowgrey}\cellcolor{chosenbg}\textcolor{chosenfg}{EKF covariance (ekf.py)} & \cellcolor{chosenbg}\textcolor{chosenfg}{odometry/IMU predict, fixes correct} & \cellcolor{chosenbg}\textcolor{chosenfg}{shrinks at each fix} & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{chosen:} robots’ live position, 0.66–0.82 m} \\ \hline
+\end{tabular}
+\par\vspace{1pt}{\notefont Planar Umeyama’s error scales with the fix noise and 1 / their spread: 1.2 m with fixes 12 m apart, 0.2 m from surveyed marks. In the mission the ONA refits the alignment from its time-of-flight fixes and flags a frame off by > 1.5 m or 6°.}
+\end{minipage}\par\vspace{3pt}
+
+\subsection{Outside Network Area: the algorithms we chose}
+
+gw1 at the portal (GPS, LTE and satellite antennas at the surface); gw2 and gw3 on the mine’s cable backbone (power and fibre) at two junctions. The beacons bring every record to every gateway. Every decision is written to an audit table; the briefing is repeated every 8 s until the Executor acknowledges it in its pings.
+
+
+% ---- table: Outside Network Area: each design decision, the options compared and t
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{Outside Network Area: each design decision, the options compared and the choice made}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2100\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.3400\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Decision} & \hc{Options compared} & \hc{Chosen} & \hc{Why} \\
+which copy of a record counts & first copy heard · signature only · 2-of-3 vote on the signed bytes · Byzantine agreement (3f+1) & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{2-of-3 vote} + signature} & a gateway holds the key, so a signature cannot stop a hacked gateway; Byzantine agreement needs 4 gateways for 1 fault; the vote names and quarantines the liar \\ \hline
+\rowcolor{rowgrey}distance gateway → robot & signal strength (RSSI) · two-way time of flight (SX1280) · UWB · time difference (TDoA) & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{two-way time of flight}; RSSI only counts walls} & no clock sync (TDoA needs it); metre-class at LoRa ranges; UWB is 10 cm but short through rock; RSSI is ±45 \% of the distance \\ \hline
+position from the ranges & closed form · weighted least squares + Huber + RAIM · particle filter & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{least squares + RAIM}, HDOP} & one bad range cannot pull the fix; RAIM (as in aviation GPS) detects it \\ \hline
+\rowcolor{rowgrey}tracking filter & Kalman (linear) · EKF · unscented KF · particle filter & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{EKF}, one update per range (team’s filter)} & the range is mildly nonlinear at metre scale; 2 states, cheap; keeps tracking with 1–2 gateways; catches a SLAM slip (2.9 m) \\ \hline
+uplink & LTE · Iridium SBD · LoRaWAN public network · VSAT & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{LTE + Iridium SBD} + SQLite queue} & LTE carries all; SBD (340 B) the important messages; nothing lost with both down; no LoRaWAN at a mine site \\ \hline
+\end{tabular}
+\end{minipage}\par\vspace{3pt}
+
+\subsection{Executor navigation: A* and local-horizon replanning}
+
+% ---- table: Path-planning algorithms compared for the Executor
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{Path-planning algorithms compared for the Executor}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.2100\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0900\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.4400\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Algorithm} & \hc{Optimal} & \hc{How it searches} & \hc{Our use} \\
+beacon tree walk & on the tree & unique path up to the common ancestor, then down: no search & global route \\ \hline
+\rowcolor{rowgrey}Dijkstra & yes & expands in every direction, all goals at once & many goals: frontiers, stand-off points \\ \hline
+\cellcolor{chosenbg}\textcolor{chosenfg}{A* (octile heuristic) [15]} & \cellcolor{chosenbg}\textcolor{chosenfg}{yes} & \cellcolor{chosenbg}\textcolor{chosenfg}{expands towards the goal: median 11 \% of Dijkstra’s cells, same cost in 200/200 mine routes} & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{every leg to the next beacon}} \\ \hline
+\rowcolor{rowgrey}D* Lite [17] & yes & repairs the last search when cells change; more memory & not needed: legs ≤ 3 m, A* takes ms \\ \hline
+RRT / RRT* & no / slowly & random samples; jagged paths in narrow galleries & not used \\ \hline
+\rowcolor{rowgrey}potential fields, DWA & no & reactive; trapped in dead ends & replaced by the horizon check \\ \hline
+\end{tabular}
+\end{minipage}\par\vspace{3pt}
+
+\begin{multicols}{2}
+The Executor verifies the records, rebuilds the beacon tree from the next-hop pointers and takes the briefed targets in order (without a briefing: victims first, then every danger). Each leg between two beacons is planned with A* on its own occupancy grid. \kw{Local-horizon replanning:} every 0.5 s the next 2.5 m of the path are re-checked against the latest map plus the live LiDAR scan; if something now blocks them (a fallen slab, a person, moved rubble) the leg is replanned at once, on the move, before the SLAM map even shows the obstacle. It treats each danger from 1.5–2.5 m and the miner from 1.2–1.5 m, target in view, then follows the next hops out; it can be re-targeted, told to stay, or recalled (signed ABORT). \kw{Mine runs:} 40–75 A* plans per mission (170–225 cells each); A* plans in 18 vs 25 ms for Dijkstra (tools/bench\_astar.py); miner reached at 1.3–1.5 min; all done in 3.9–4.6 min; 94–100 \% of the driving within 1 m of a beacon link; a slab dropped 2 m ahead was avoided by 3 horizon replans with no collision.
+
+\end{multicols}
+
+\begin{minipage}{\linewidth}
+\noindent\includegraphics[width=1.00\linewidth]{figures/fig4.png}\par
+\captionof{figure}{The mine mission in the 2D simulator (same robot code as Gazebo). Left: the Writer’s path and its 75 beacons linked by next hops (green crosses: areas searched). Right: the Executor’s A* legs from beacon to beacon, miner first (stars: dangers treated).}
+\end{minipage}\par\vspace{5pt}
+
+\begin{multicols}{2}
+\subsection{Command Post, verification and what is new}
+
+\begin{minipage}{\linewidth}
+\noindent\includegraphics[width=1.00\linewidth]{figures/fig5.png}\par
+\captionof{figure}{Command Post replaying the mine mission (scripted data).}
+\end{minipage}\par\vspace{5pt}
+
+The live map is the mine plan. Pins fade with each record’s confidence and show the measured value (ppm, Bq/m³, °C, mm, \% P₂O₅), the vote (✓3/3) and the route out. Panels: victim search by area (green, pink, grey), dangers, resources, gateways and uplink, robots where the gateways measure them, and the mission planner (select, reorder, Dispatch, Recall).
+
+
+% ---- table: Automated test suites and their results (simulation)
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{Automated test suites and their results (simulation)}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.6800\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Test suite} & \hc{Result} \\
+Writer runs (3 buildings + mine) & 21 / 21 \\ \hline
+\rowcolor{rowgrey}Writer → Executor missions (6 in the mine) & 27 / 27 \\ \hline
+ROS 2 nodes; beacon graph & 70 / 70; 21 / 21 \\ \hline
+\rowcolor{rowgrey}robots → ONA → briefing & 18 / 18 \\ \hline
+ONA: main; faults; vs beacon network & 70; 20; 3 \\ \hline
+\rowcolor{rowgrey}LMB2: C = Python = firmware; stress & all; 42 / 42 \\ \hline
+\end{tabular}
+\end{minipage}\par\vspace{3pt}
+
+\kw{Key figures (simulation):} 288 ms per frame, duty 0.4–0.9 \%; delivery 1–6 s median (6–7 s at 75 beacons); a crushed beacon reported in 7–10 min, 0 false alarms in 40+ runs; robots located to 0.66–0.82 m RMS through walls. \kw{What is new:} records that know the way out and fade on their own; no single gateway can write the map; physics (ranges) checks the robots’ SLAM; “nobody here” is a record; one protocol code base, byte-identical in C, Python and firmware.
+
+\end{multicols}
+
+\section{Failure cases}
+
+% ---- table: Failure cases: how each is detected, what the system does, and the evi
+\vspace{2pt}
+\captionof{table}{Failure cases: how each is detected, what the system does, and the evidence}\nopagebreak
+{\notefont \tgT{T} tested automatically (the test is named) ~·~ \tgD{D} handled by design ~·~ \tgP{P} planned (section 4)}\par\nopagebreak\vspace{1pt}
+{\tablefont
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2100\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.3300\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Failure} & \hc{How it is detected} & \hc{What the system does} & \hc{Evidence} \\
+\endfirsthead
+\rowcolor{navy}\hc{Failure} & \hc{How it is detected} & \hc{What the system does} & \hc{Evidence} \\
+\endhead
+\rowcolor{grpbg}\multicolumn{4}{l}{\grp{ROBOTS}} \\ \hline
+\rowcolor{rowgrey}Wheel slip, slope, skid turns (odometry error) & SLAM vs gateway fix; Executor at each beacon & beacon at every turn; Executor moves beacon to beacon, error reset at each; wheel + IMU EKF & \tgT{T} run\_mission\_tests: turn slip 0.7, maps 0.5 m / 3° off \\ \hline
+Danger seen late (dark, smoke) & event < 1.8 m or on the path & 1.2 m keep-out, RETREAT on its own trail & \tgT{T} run\_tests: ≥ 0.9 m; closest 1.04 m, mine 1.21 m \\ \hline
+\rowcolor{rowgrey}Writer stuck (rubble, gap) & no 0.15 m progress in 8 s & RECOVER: back up, turn to open side, replan & \tgT{T} run\_tests: never still > 20 s \\ \hline
+SLAM slips (identical pillars) & own pose vs measured > 3σ, 3 pings & SLAM\_DRIFT alert; map shows measured & \tgT{T} test\_zone: 2.9 m slip caught \\ \hline
+\rowcolor{rowgrey}Slab falls in front of the Executor & live LiDAR inside the 2.5 m horizon & leg replanned at once (A*), on the move & \tgT{T} run\_mission\_tests: slab falls ahead \\ \hline
+Gallery blocked after the Writer & a leg fails 3 times & target skipped, retried on the way back & \tgT{T} run\_mission\_tests: door 0.6 m, blocked \\ \hline
+\rowcolor{rowgrey}Executor sensor range error & – & stand-off points all around the record & \tgT{T} run\_mission\_tests: ±25 \%, ±15 \% \\ \hline
+No briefing; operator recall & timeout; signed ABORT & victims first, then all; ABORT stops, back out & \tgT{T} mine runs, abort \tgD{D} mid-treatment \\ \hline
+\rowcolor{rowgrey}Writer or one Executor lost & pings stop; greyed after 10 s & beacons keep all; targets re-briefed to another Executor & \tgD{D} \tgP{P} alarm, fleet re-brief \\ \hline
+\rowcolor{grpbg}\multicolumn{4}{l}{\grp{BEACONS AND RADIO}} \\ \hline
+\rowcolor{rowgrey}Beacon crushed or flat battery & neighbours stop hearing it & its record lives on in other caches; LOST? flagged & \tgT{T} make matrix: 7–10 min, 0 false \\ \hline
+More records than 48 cache slots & cache full & least valuable evicted; all still reach the ONA & \tgT{T} bpsim at 75 (limit raised) \tgP{P} bigger cache \\ \hline
+\rowcolor{rowgrey}Corners, rubble, weak links & – & beacon at every turn; anti-entropy, digest pull & \tgT{T} make matrix: 30 beacons, rubble \\ \hline
+Gateway late; data aged & –; half-life & records wait in the mesh; STALE route marker kept & \tgT{T} make matrix: gw-late; stale check \\ \hline
+\rowcolor{rowgrey}Network cut in two & missing records, LOST? hints & cut reported; relay beacon or data mule & \tgD{D} \tgP{P} \\ \hline
+\rowcolor{grpbg}\multicolumn{4}{l}{\grp{SECURITY}} \\ \hline
+\rowcolor{rowgrey}Forged, altered or replayed frame & HMAC, sequence, lifetime & dropped; counted on the dashboard & \tgT{T} matrix attacker; test\_zone \\ \hline
+Hacked gateway; stolen key & disagrees with majority; 1 of 3 only & quarantined after 3; never confirmed & \tgT{T} test\_zone: liar, forged victim \\ \hline
+\rowcolor{rowgrey}Fake briefing & signed briefing the ONA never sent & UNKNOWN\_BRIEFING alert & \tgD{D} \\ \hline
+\rowcolor{grpbg}\multicolumn{4}{l}{\grp{ONA AND LINKS}} \\ \hline
+\rowcolor{rowgrey}One gateway down & heartbeat lost & vote 2 of 2; tracking on 2 ranges (worst 0.63 m) & \tgT{T} test\_zone \\ \hline
+LTE down, or every link & uplink state & satellite for important messages; else queued, nothing lost & \tgT{T} test\_ona \\ \hline
+\rowcolor{rowgrey}Wrong north at the portal & in-mission refit & alert above 1.5 m or 6° & \tgD{D} \tgT{T} “holds” when right \\ \hline
+Command Post restart; open API & – & state saved; token + operator PIN & \tgP{P} WP1 \\ \hline
+\end{longtable}
+}
+\addtocounter{table}{-1}% longtable steps the counter once
+{\notefont Simulation also found failures that are now fixed in the design: an aged-out beacon going silent and breaking the route (now a STALE marker), false “lost” alarms from weak links (strong-link rule), duty-cycle bursts (rolling token bucket), and the LiDAR mapping the robot’s own beacons as walls (scan plane raised to 0.34 m).}\par
+\vspace{3pt}
+
+\section{Implementation plan}
+
+This section answers three questions: how one complete mission runs from the first alarm to the debrief (4.1), how the system treats a real incident rather than our simulated panel (4.2), and how we get from today’s simulation to a working prototype by 1 December 2026 (4.3 and 4.4).
+
+
+\subsection{How a whole mission runs}
+
+A mission has nine stages. They follow the system chain of the brief (Figure 1), and each points to the section where it is detailed.
+
+
+% ---- table: One mission, from the first alarm to the debrief
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{One mission, from the first alarm to the debrief}
+\tablefont
+\begin{tabular}{>{\centering\arraybackslash}p{\dimexpr 0.0300\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.5600\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0800\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{\#} & \hc{Stage} & \hc{What happens} & \hc{Who} & \hc{See} \\
+0 & \textbf{Set up outside} & The team installs gw1 at the portal (GPS, LTE and satellite antennas) and gw2, gw3 on the mine’s cable backbone, loads the 128-bit mission key, and takes four GNSS fixes 6 m apart at the portal to tie the robots’ map to the Earth. & rescue team, ONA & 2.7, 2.8 \\ \hline
+\rowcolor{rowgrey}1 & \textbf{Explore} & The Writer enters, builds its own map with LiDAR and slam\_toolbox, explores frontier by frontier, senses gas, radon, heat, roof and the phosphate wall, and keeps 1.2 m away from every danger it finds. & Writer & 2.1, 2.2 \\ \hline
+2 & \textbf{Write} & At every event and every turn the Writer drops a beacon through its trapdoor. Each beacon stores one signed record: what was found, where, the next beacon on the way out, when it was written and how fast to stop trusting it. & Writer, beacons & 2.3, 2.4 \\ \hline
+\rowcolor{rowgrey}3 & \textbf{Remember} & Beacons copy each other’s records by LoRa gossip, so the knowledge keeps travelling toward the gateways even if the Writer or a beacon is lost. & beacon network & 2.4, 2.5 \\ \hline
+4 & \textbf{Receive and translate} & The three gateways check every signature, vote 2-of-3, locate the robots by time of flight, translate map coordinates to GPS and queue everything for the uplink. & ONA & 2.7, 2.8 \\ \hline
+\rowcolor{rowgrey}5 & \textbf{Show} & LTE carries everything and the satellite link (Iridium) backs it up for the important messages. The Command Post draws the mine plan: victims by area, dangers with measured values, phosphate grades. & ONA → Command Post & 2.8, 2.10 \\ \hline
+6 & \textbf{Decide and brief} & The operator picks the targets, orders them (victims first) and presses Dispatch. The ONA sends signed MISSION frames through the gateways and repeats them every 8 s until the Executor acknowledges. & operator, ONA & 2.8, 2.10 \\ \hline
+\rowcolor{rowgrey}7 & \textbf{Follow and treat} & The Executor verifies the records, rebuilds the beacon tree and drives beacon to beacon with A* and local-horizon replanning. It confirms each target with its camera, reaches the miner first (oxygen, first aid), then ventilates, extinguishes or props each danger. & Executor(s) & 2.9 \\ \hline
+8 & \textbf{Return and debrief} & The Executor follows the next hops back to the exit. At any time the operator can re-target it, tell it to stay or recall it (signed ABORT). Every decision is kept in the audit table and can be replayed on the Command Post. & Executor, operator & 2.9, 3 \\ \hline
+\end{tabular}
+\end{minipage}\par\vspace{3pt}
+
+\subsection{Treating a real-world mission}
+
+The simulated panel is a model; a real incident is larger, slower and less certain. The order of work does not change (victims first, then dangers, then the way out), but five realities each need an answer. In simulation the Writer needs 7.6–7.9 min and the Executor reaches the miner after 1.3–1.5 min; in a real mine the distances grow, while the order of work and the picture on the operator’s screen stay the same.
+
+
+% ---- table: How the system treats the realities of a real incident
+\vspace{2pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{How the system treats the realities of a real incident}
+\tablefont
+\begin{tabular}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.7400\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{In a real incident} & \hc{How the system treats it} \\
+\textbf{Long galleries; radio cut by corners and rock} & A beacon at every turn or every 2.5 m keeps each hop inside the link budget (≥ 17 dB left after one corner and 100 m); gateways sit on the mine’s cable backbone; each beacon keeps its 48 most valuable records. \\ \hline
+\rowcolor{rowgrey}\textbf{News arrives late, incomplete or out of date} & Records wait in the mesh and fade by their own half-life (gas 10 min, fire 20 min, victim 1 h); an expired event stays as a STALE route marker so the way out never breaks, and every pin shows its confidence. \\ \hline
+\textbf{Equipment fails: a beacon is crushed, a gateway or the LTE link drops, a robot is lost} & No single point of failure: other beacons keep the record, the vote continues with 2 of 2 gateways, the satellite link carries the important messages, and a lost Executor’s targets are re-briefed to another (Section 3). \\ \hline
+\rowcolor{rowgrey}\textbf{The map and GPS never agree perfectly} & Briefings name beacon ids, not coordinates, so a translation error cannot send the Executor to a wrong beacon; the ONA refits the map-to-GPS alignment during the mission and raises an alert above 1.5 m or 6°. \\ \hline
+\textbf{People and lives are at stake} & The operator decides, orders and can recall at any time (signed ABORT); the robots keep a safe stand-off (1.2–2.5 m) from every danger and never go under a cracked roof; signatures and the 2-of-3 vote reject a forged victim or a fake briefing. \\ \hline
+\end{tabular}
+\par\vspace{1pt}{\notefont \textbf{Before a real deployment} the prototype would still need intrinsically safe housings for explosive atmospheres, real radon, gamma and XRF sensors (simulated in the demo) and radio measurements in a real gallery.}
+\end{minipage}\par\vspace{3pt}
+
+\subsection{Work plan to the final}
+Phase 1 delivers the full chain in simulation. Phase 2 builds two robots, 12 beacons on our PCB and three gateways, and runs the same software in a mock tunnel.
+
+\begin{minipage}{\linewidth}
+\noindent\includegraphics[width=0.82\linewidth]{figures/fig6.png}\par
+\captionof{figure}{Weeks start on the dates shown. M1 19 Oct: hardening merged, suites green. M2 2 Nov: beacons and gateways on the bench, the ONA voting on real frames. M3 9 Nov: both robots mapping under ROS 2, the Writer dropping beacons. M4 23 Nov: full chain in the mock tunnel. M5 1 Dec: submission.}
+\end{minipage}\par\vspace{5pt}
+
+\subsection{Hardware and budget (cheapest working prototype, Tunisian dinars)}
+
+The prototype is built to be cheap: the table lists every part of the two robots, the twelve beacons and the three gateways at Tunisian-market prices, for a total of about 3,380 TND (about 1,140 USD).
+
+
+% ---- table: Prototype budget for the two robots, twelve beacons and three gateways
+\vspace{2pt}
+\captionof{table}{Prototype budget for the two robots, twelve beacons and three gateways (Tunisian dinars, TND)}\nopagebreak
+{\tablefont
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.4000\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.0700\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.3300\linewidth-2\tabcolsep\relax}}
+\rowcolor{navy}\hc{Item} & \hc{Qty} & \hc{Unit} & \hc{Total} & \hc{Price source} \\
+\endfirsthead
+\rowcolor{navy}\hc{Item} & \hc{Qty} & \hc{Unit} & \hc{Total} & \hc{Price source} \\
+\endhead
+\rowcolor{grpbg}\multicolumn{5}{l}{\grp{ROBOTS (×2)}} \\ \hline
+\rowcolor{rowgrey}Raspberry Pi 4, 4 GB (ROS 2 computer) & 2 & 278.0 & 556 & Jumia (price.tn) \\ \hline
+RPLIDAR C1 2D LiDAR (imported, 69 USD) & 2 & 205.2 & 410 & DFRobot; local A1 559 TND \\ \hline
+\rowcolor{rowgrey}4WD chassis & 2 & 42.0 & 84 & Souilah \\ \hline
+gear motors with encoders (JGA25-370) & 4 & 40.0 & 160 & * \\ \hline
+\rowcolor{rowgrey}motor driver TB6612FNG & 2 & 10.0 & 20 & 2BTrading \\ \hline
+IMU MPU-6050 & 2 & 10.0 & 20 & * \\ \hline
+\rowcolor{rowgrey}camera 5 MP + LED lights & 2 & 40.0 & 80 & * \\ \hline
+battery: 3 × 18650 + BMS + 5 V converter & 2 & 70.0 & 140 & * (3S LiPo: 165 TND) \\ \hline
+\rowcolor{rowgrey}thermal camera AMG8833 (Writer) & 1 & 138.5 & 139 & 2BTrading \\ \hline
+gas MQ-7 + MQ-4 (Writer) & 2 & 10.7 & 21 & 2BTrading \\ \hline
+\rowcolor{rowgrey}roof ToF VL53L1X (Writer) & 1 & 25.0 & 25 & * \\ \hline
+servo, 3D-printed magazine and trapdoor (Writer) & 1 & 30.0 & 30 & * \\ \hline
+\rowcolor{rowgrey}treatment tool: fan + servo (Executor) & 1 & 20.0 & 20 & * \\ \hline
+\rowcolor{grpbg}\multicolumn{5}{l}{\grp{RADIOS: 12 beacons, 3 gateways, 2 robots}} \\ \hline
+\rowcolor{rowgrey}LoRa module RFM95W 868 MHz & 17 & 45.6 & 775 & 2BTrading \\ \hline
+ESP32-C3 SuperMini & 17 & 12.0 & 204 & Seli \\ \hline
+\rowcolor{rowgrey}our PCB + regulator, level shifter, connector & 17 & 8.0 & 136 & * batch of 17 \\ \hline
+1S LiPo 1000 mAh + charger (beacons) & 12 & 18.0 & 216 & * \\ \hline
+\rowcolor{rowgrey}SX1280 ranging module (gateways + robots) & 5 & 23.8 & 119 & * 8 USD \\ \hline
+GNSS module (portal gateway gw1) & 1 & 25.0 & 25 & * \\ \hline
+\rowcolor{rowgrey}antennas, cases, wiring; mock tunnel & 1 & 200.0 & 200 & * \\ \hline
+\cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{total (TND)}} & \cellcolor{chosenbg}\textcolor{chosenfg}{} & \cellcolor{chosenbg}\textcolor{chosenfg}{} & \cellcolor{chosenbg}\textcolor{chosenfg}{\textbf{≈ 3380}} & \cellcolor{chosenbg}\textcolor{chosenfg}{1 USD = 2.9733 TND (4 Oct 2026)} \\ \hline
+\end{longtable}
+}
+\addtocounter{table}{-1}% longtable steps the counter once
+{\notefont Prices with tax from Tunisian shops [20]; * = estimate. The ONA runs on a team laptop with a phone for LTE; the satellite link stays simulated. Main savings already taken: Raspberry Pi 4 instead of 5, imported LiDAR (local ones cost 550–560 TND), AMG8833 instead of a 32×24 thermal array, 18650 cells instead of a LiPo pack, 12 beacons sized for a 25 m mock tunnel.}\par
+\vspace{3pt}
+
+\section{Conclusion}
+
+\textbf{The Living Map turns a mine from a place that forgets into a place that remembers.} In simulation, a first robot explores a Gafsa-style panel in under eight minutes, finds every danger and leaves a trail of signed beacons; a second robot then reaches the trapped miner in about a minute and a half, treats each danger and walks the trail back out, and every automated test passes. No single robot, beacon, gateway or link can break the chain, and nothing reaches the outside world except through the Outside Network Area. By 1 December the same software will run on two real robots, twelve beacons and three gateways in a mock tunnel. In an emergency the one thing rescuers cannot get back is time, and a map that outlives its robot saves it. \textbf{Every robot sent into the dark should come back with an answer, or leave one behind, so that no mission ever starts from zero.}
+
+
+\subsection*{References}
+
+\begin{multicols}{2}
+{\reffont
+[1] TSYP14 Technical Challenge brief, “The Living Map”, IEEE RAS × AESS Tunisia, 2026.\par
+[2] Compagnie des phosphates de Gafsa (Wikipedia); NRGI report on the CPG.\par
+[3] USGS MRDS 10207399, Métlaoui phosphate mine.\par
+[4] IAEA, “Radon in workplaces” (1000 Bq/m³).\par
+[5] MSHA PIB P09-13, oxygen-deficient old workings.\par
+[6] MSA ALTAIR 4XR manual, factory alarm thresholds.\par
+[7] GCT / IAEA, uranium in Tunisian phosphate.\par
+[8] LoRa in a room-and-pillar potash mine, Sensors 25(12):3594, 2025.\par
+[9] R. Jacksha, C. Zhou, RF propagation around corners in mines, NIOSH, 2016.\par
+[10] LoRa Alliance RP002-1.0.2 Regional Parameters (Tunisia: EU863-870, EU433).\par
+[11] ERC Rec. 70-03 / ETSI EN 300 220: 868.0–868.6 MHz, 1 \% duty cycle.\par
+[12] S. Umeyama, IEEE TPAMI 13(4), 1991.\par
+[13] S. Macenski, I. Jambrecic, “SLAM Toolbox”, JOSS 6(61), 2021.\par
+[14] B. Yamauchi, frontier-based exploration, IEEE CIRA, 1997.\par
+[15] P. Hart, N. Nilsson, B. Raphael, A*, IEEE Trans. SSC 4(2), 1968.\par
+[16] A. Emslie, R. Lagace, P. Strong, UHF waves in mine tunnels, IEEE TAP 23(2), 1975.\par
+[17] S. Koenig, M. Likhachev, “D* Lite”, AAAI, 2002.\par
+[18] Semtech SX1276 / SX1280, HopeRF RFM95W datasheets.\par
+[19] Panasonic Grid-EYE AMG8833 datasheet.\par
+[20] Prices, 4 Oct 2026: 2BTrading, Seli, Souilah, Jumia via price.tn; DFRobot; rate: mataf.net.\par
+[21] Adafruit RFM69HCW and RFM9x LoRa radio breakouts, open-source hardware (the PCB we use).\par
+[22] B. Horn, closed-form absolute orientation with unit quaternions, JOSA A 4(4), 1987.\par
+[23] P. Besl, N. McKay, a method for registration of 3-D shapes (ICP), IEEE TPAMI 14(2), 1992.\par
+}
+\end{multicols}
+
+\end{document}

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>writer_hw</name>
+  <version>3.0.0</version>
+  <description>Living Map Writer robot - real hardware: ESP32 base bridge (motors, IMU, temperature, LCD), status LCD text, heat/gas events, robot radio, launch files (ENSIT 4WD, Pi 4).</description>
+  <maintainer email="team@example.com">Living Map team</maintainer>
+  <license>MIT</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>python3-serial</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

@@ -1,0 +1,25 @@
+# frontier_explorer (writer_robot package) tuned for the small 3D-printed robot.
+# Start slow. Raise v_max to 0.30 only after 3 clean runs.
+frontier_explorer:
+  ros__parameters:
+    use_sim_time: false
+    robot_radius: 0.20
+    footprint_radius: 0.15
+    soft_radius: 0.35
+    keepout_radius: 0.8
+    v_max: 0.20
+    v_min: 0.06
+    w_max: 1.0
+    accel: 0.4
+    corner_slow: 0.5
+    recover_speed: 0.10
+    backup_dist: 0.15
+    emergency_dist: 0.25
+    rear_clear_dist: 0.30
+    goal_tolerance: 0.15
+    min_goal_dist: 0.30
+    blacklist_radius: 0.5
+    lidar_x: 0.005
+    camera_x: 0.09
+    coverage: false
+    home_on_finish: true

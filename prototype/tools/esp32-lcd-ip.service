@@ -1,0 +1,16 @@
+# Shows the Pi's name and IP on the robot's LCD (through the ESP32) at every boot.
+# Install (guide Part 6.4):
+#   sudo cp ~/tools/esp32-lcd-ip.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable esp32-lcd-ip.service
+[Unit]
+Description=Living Map: name and IP on the robot LCD at boot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=robot
+ExecStart=/usr/bin/python3 /home/robot/tools/esp32_lcd_ip.py
+
+[Install]
+WantedBy=multi-user.target
